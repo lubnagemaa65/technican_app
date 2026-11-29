@@ -1,4 +1,4 @@
-name: Build Flutter APK
+﻿name: Build Flutter APK
 
 on:
   workflow_dispatch:
@@ -27,8 +27,24 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Verify source
+        shell: bash
+        run: |
+          echo "Building commit:"
+          git rev-parse HEAD
+          if grep -F "الموظف المسؤول (اختياري)" lib/features/assets/views/printer_form_screen.dart; then
+            echo "ERROR: old employee field exists in printer form"
+            exit 1
+          fi
+          if grep -F "لا يدعم الخادم ربط الطابعة بموظف" lib/features/assets/views/printer_form_screen.dart; then
+            echo "ERROR: old employee message exists in printer form"
+            exit 1
+          fi
+
+      - name: Clean and install dependencies
+        run: |
+          flutter clean
+          flutter pub get
 
       - name: Run tests
         run: |
@@ -39,9 +55,13 @@ jobs:
         run: |
           flutter build apk --release \
             --dart-define=API_BASE_URL=http://192.168.1.66:3000/v1
+          sha256sum build/app/outputs/flutter-apk/app-release.apk \
+            | tee build/app/outputs/flutter-apk/app-release.apk.sha256
 
-      - name: Upload APK
+      - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: technican-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: technican-release-apk-verified
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/app-release.apk.sha256
