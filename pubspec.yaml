@@ -1,8 +1,7 @@
 name: university_assets_app
-description: "تطبيق إدارة أصول الجامعة - University Assets Management App"
+description: "طھط·ط¨ظٹظ‚ ط¥ط¯ط§ط±ط© ط£طµظˆظ„ ط§ظ„ط¬ط§ظ…ط¹ط© - University Assets Management App"
 publish_to: 'none'
-version: 1.0.0+1
-
+version: 1.0.1+20261129
 environment:
   sdk: '>=3.3.0 <4.0.0'
 
