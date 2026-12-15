@@ -4,6 +4,8 @@ import '../../../core/constants/app_constants.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../models/computer_model.dart';
 import '../../../models/printer_model.dart';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 class AssetsRepository {
   final Dio _dio;
@@ -89,10 +91,25 @@ class AssetsRepository {
   // ===================== الإضافة والتعديل =====================
 
   Future<void> createComputer(Map<String, dynamic> payload) async {
+    final body = _computerBody(payload, forCreate: true);
+
+    debugPrint('========== CREATE COMPUTER REQUEST ==========');
+    debugPrint('POST ${ApiConstants.computers}');
+    debugPrint(const JsonEncoder.withIndent('  ').convert(body));
+
     try {
-      await _dio.post(ApiConstants.computers,
-          data: _computerBody(payload, forCreate: true));
+      final response = await _dio.post(
+        ApiConstants.computers,
+        data: body,
+      );
+
+      debugPrint('========== CREATE COMPUTER RESPONSE ==========');
+      debugPrint('STATUS: ${response.statusCode}');
+      debugPrint('DATA: ${response.data}');
     } on DioException catch (e) {
+      debugPrint('========== CREATE COMPUTER ERROR ==========');
+      debugPrint('STATUS: ${e.response?.statusCode}');
+      debugPrint('DATA: ${e.response?.data}');
       throw _toApiException(e);
     }
   }
@@ -153,8 +170,12 @@ class AssetsRepository {
     _rejectUnsupportedFields(p, forCreate: forCreate, isPrinter: false);
 
     final type = p['type']?.toString().trim().toLowerCase();
-    if (type == 'laptop' || type == 'محمول') body['type'] = 'LAPTOP';
-    if (type == 'desktop' || type == 'مكتبي') body['type'] = 'DESKTOP';
+    if (type == 'laptop' || type == 'محمول') {
+      body['type'] = 'LAPTOP';
+    }
+    if (type == 'desktop' || type == 'مكتبي') {
+      body['type'] = 'DESKTOP';
+    }
     if (p['type'] != null && !body.containsKey('type')) {
       throw ApiException('نوع الحاسوب غير صالح.');
     }
@@ -184,7 +205,8 @@ class AssetsRepository {
     }
     // الكلية تُرسل عند الإنشاء فقط (التعديل لا يقبلها)
     if (forCreate) {
-      body['collegeId'] = _requiredInt(p['collegeId'], 'الكلية');
+      body['collegeId'] = _requiredInt(p['collegeId'], '??????');
+      body['officeId'] = _requiredInt(p['officeId'], '??????');
       if (!body.containsKey('motherboard') ||
           !body.containsKey('graphicsCard')) {
         throw ApiException(
@@ -214,7 +236,8 @@ class AssetsRepository {
     _put(body, 'type', p['type']);
     _put(body, 'status', _statusToApi(p['status']));
     if (forCreate) {
-      body['collegeId'] = _requiredInt(p['collegeId'], 'الكلية');
+      body['collegeId'] = _requiredInt(p['collegeId'], '??????');
+      body['officeId'] = _requiredInt(p['officeId'], '??????');
       if (!body.containsKey('type')) {
         throw ApiException('يرجى اختيار نوع الطابعة.');
       }
@@ -247,7 +270,9 @@ class AssetsRepository {
 
   int _requiredInt(dynamic value, String label) {
     final parsed = int.tryParse(value?.toString() ?? '');
-    if (parsed == null) throw ApiException('معرّف $label غير صالح.');
+    if (parsed == null) {
+      throw ApiException('معرّف $label غير صالح.');
+    }
     return parsed;
   }
 

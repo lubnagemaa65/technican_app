@@ -28,6 +28,7 @@ class ApiConstants {
 
   // ---------------- Colleges (الكليات) ----------------
   static const String colleges = '/colleges';
+  static const String offices = '/offices';
   static String collegeById(String id) => '/colleges/$id';
 
   // ---------------- Employees (الموظفون) ----------------
